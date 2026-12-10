@@ -39,3 +39,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## VedaOne
+
+Product, design, architecture, security, and phase progress live in `docs/`. Those files are authoritative. Do not invent a second set of product rules in this file.
+
+- Sacred Ivory tokens: `src/theme/tokens.ts` and `docs/DESIGN_SYSTEM.md`.
+- Do not invent Panchang, festival timings, Muhurta results, payment confirmations, or priest verification.
+- The six-city list in `src/data/locations.ts` is a development preview, not global coverage.
+- npm is the package manager. `package-lock.json` is present and `bun.lock` is not.
+- Never put a Supabase service-role key in the app. Public env names are in `.env.example`.
+- `docs/PHASE_STATUS.md` is the record of what has actually been implemented and verified.

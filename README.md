@@ -1,56 +1,45 @@
-# Welcome to your Expo app 👋
+# VedaOne
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Tradition without borders.
 
-## Get started
+VedaOne is a premium mobile product for Hindu families living abroad. The first market is the United States, beginning with Telugu-speaking families, with the architecture left open to other Hindu traditions, languages, and countries.
 
-1. Install dependencies
+This repository is the Expo SDK 58 application foundation. It is a development preview. It does not calculate Panchang, list verified priests, take payments, or confirm bookings.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Commands
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
+npm run lint
+npm run typecheck
+npm test
+npx expo-doctor
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Open the project in Expo Go or a development build. The package manager is npm (`package-lock.json`).
 
-### Other setup steps
+Regenerate the original splash mark, if needed:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+node scripts/generate-splash-mark.js
+```
 
-## Learn more
+## Product documents
 
-To learn more about developing your project with Expo, look at the following resources:
+- [Product requirements](docs/PRD.md)
+- [Design system](docs/DESIGN_SYSTEM.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database](docs/DATABASE.md)
+- [Authentication](docs/AUTHENTICATION.md)
+- [Supabase setup](docs/SUPABASE_SETUP.md)
+- [API contracts](docs/API_CONTRACTS.md)
+- [Security](docs/SECURITY.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Phase status](docs/PHASE_STATUS.md)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Current phase
 
-## Join the community
+Guest browsing, the Sacred Ivory theme, and the launch intro are in place. Email OTP, profiles, preferences, and priest applications are wired to Supabase, but the migration has not been applied to the remote database and a live sign-in has not been completed. Copy `.env.example` to `.env.local` and follow [Supabase setup](docs/SUPABASE_SETUP.md).
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Apple and Google sign-in are not enabled. Panchang, verified priest listings, bookings, and payments are still unavailable.
