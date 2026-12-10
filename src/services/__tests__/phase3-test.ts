@@ -55,7 +55,9 @@ describe('auth boundaries', () => {
 
   test('classifies auth failures without returning token text', () => {
     expect(classifyAuthError({ message: 'email rate limit exceeded', status: 429 })).toBe('rate-limit');
-    expect(classifyAuthError(new Error('Token has expired or is invalid'))).toBe('expired-code');
+    expect(classifyAuthError({ message: 'Token has expired or is invalid', code: 'otp_expired', status: 403 })).toBe('invalid-code');
+    expect(classifyAuthError({ message: 'Email OTP expired', code: 'otp_expired', status: 403 })).toBe('expired-code');
+    expect(classifyAuthError({ message: 'Request failed', status: 500 })).toBe('generic');
     expect(classifyAuthError(new Error('Network request failed'))).toBe('network');
   });
 });

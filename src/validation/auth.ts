@@ -10,6 +10,29 @@ export const AVATAR_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as co
 
 export const emailSchema = z.email().max(254);
 
+export function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+export type OtpEdit = { status: 'accepted'; value: string } | { status: 'overflow' };
+
+/** Keeps digits, including leading zeroes. A longer entry is refused instead of shortened. */
+export function editOtp(raw: string, length: number): OtpEdit {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length > length) {
+    return { status: 'overflow' };
+  }
+  return { status: 'accepted', value: digits };
+}
+
+export function canSubmitOtp(code: string, length: number, pending: boolean): boolean {
+  return !pending && new RegExp(`^\\d{${length}}$`).test(code);
+}
+
+export function canResendOtp(cooldown: number, pending: boolean): boolean {
+  return !pending && cooldown <= 0;
+}
+
 export const displayNameSchema = z.string().trim().min(1).max(80);
 
 export const priestApplicationSchema = z.object({

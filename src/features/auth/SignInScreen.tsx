@@ -12,7 +12,7 @@ import { useCopy } from '@/hooks/useCopy';
 import { AccountError, sendEmailOtp } from '@/services/accountApi';
 import type { AuthErrorCode } from '@/services/authErrors';
 import { spacing } from '@/theme';
-import { emailSchema, safeReturnTo } from '@/validation/auth';
+import { emailSchema, normalizeEmail, safeReturnTo } from '@/validation/auth';
 import type { TranslationKey } from '@/i18n';
 
 export function authMessageKey(code: AuthErrorCode): TranslationKey {
@@ -54,7 +54,7 @@ export function SignInScreen() {
       setError(t(env.configurationError === 'secret-key' ? 'auth.configSecret' : 'auth.configMissing'));
       return;
     }
-    const parsed = emailSchema.safeParse(email.trim());
+    const parsed = emailSchema.safeParse(normalizeEmail(email));
     if (!parsed.success) {
       setError(t('auth.invalidEmail'));
       return;

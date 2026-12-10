@@ -32,5 +32,6 @@ module.exports = {
   interpolate: (value, _input, output) => (typeof value === 'number' ? output[output.length - 1] : output[0]),
   Extrapolation: { CLAMP: 'clamp' },
   FadeIn: { duration: () => ({}) },
+  FadeOut: { duration: () => ({}) },
   FadeInDown: { duration: () => ({ delay: () => ({}) }) },
 };

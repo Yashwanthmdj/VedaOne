@@ -67,7 +67,16 @@ export function DeleteAccountScreen() {
       {error ? <AppText tone="error">{error}</AppText> : null}
       {sent ? (
         <>
-          <OtpField value={code} length={length} onChange={setCode} accessibilityLabel={t('auth.otpTitle')} />
+          <OtpField
+            value={code}
+            length={length}
+            onChange={(next) => {
+              setCode(next);
+              setError(undefined);
+            }}
+            onOverflow={() => setError(t('auth.codeTooLong', { length }))}
+            accessibilityLabel={t('auth.otpTitle')}
+          />
           <AppButton
             label={pending ? t('common.loading') : t('auth.deleteAction')}
             disabled={pending || code.length !== length}

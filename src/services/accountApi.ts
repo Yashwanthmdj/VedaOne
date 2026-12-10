@@ -1,6 +1,7 @@
+import { readPublicEnv } from '@/config/env';
 import { getCity } from '@/data/locations';
 import { TRADITION_IDS, type TraditionId } from '@/data/traditions';
-import { classifyAuthError, type AuthErrorCode } from '@/services/authErrors';
+import { classifyAuthError, reportAuthFailure, type AuthErrorCode } from '@/services/authErrors';
 import { getSupabase } from '@/services/supabase';
 import { setAccountPreferenceSync } from '@/services/preferenceSync';
 import { useGuestStore } from '@/state/guestStore';
@@ -10,6 +11,7 @@ import {
   AVATAR_MIME_TYPES,
   displayNameSchema,
   emailSchema,
+  normalizeEmail,
   notificationPreferenceSchema,
   preferenceDecision,
   priestApplicationSchema,
@@ -33,6 +35,7 @@ function asAccountError(error: unknown): AccountError {
   if (error instanceof AccountError) {
     return error;
   }
+  reportAuthFailure(error);
   return new AccountError(classifyAuthError(error));
 }
 
@@ -52,7 +55,7 @@ async function requireUser() {
 }
 
 export async function sendEmailOtp(email: string): Promise<void> {
-  const parsed = emailSchema.parse(email);
+  const parsed = emailSchema.parse(normalizeEmail(email));
   const supabase = getSupabase();
   if (!supabase) {
     throw new AccountError('config');
@@ -71,9 +74,14 @@ export async function verifyEmailOtp(email: string, token: string): Promise<void
   if (!supabase) {
     throw new AccountError('config');
   }
+  const length = readPublicEnv().EXPO_PUBLIC_SUPABASE_OTP_LENGTH;
+  const code = token.trim();
+  if (!new RegExp(`^\\d{${length}}$`).test(code)) {
+    throw new AccountError('invalid-code');
+  }
   const { data, error } = await supabase.auth.verifyOtp({
-    email: emailSchema.parse(email),
-    token: token.trim(),
+    email: emailSchema.parse(normalizeEmail(email)),
+    token: code,
     type: 'email',
   });
   if (error) {

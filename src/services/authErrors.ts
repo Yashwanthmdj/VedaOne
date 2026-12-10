@@ -10,26 +10,61 @@ export type AuthErrorCode =
 
 const SENSITIVE = /access_token|refresh_token|otp|bearer|password|sb_secret/i;
 
-export function classifyAuthError(error: unknown): AuthErrorCode {
-  const message = error instanceof Error ? error.message : String(error ?? '');
-  const status = typeof error === 'object' && error && 'status' in error ? Number(error.status) : 0;
-  const lowered = message.toLowerCase();
+type AuthErrorShape = {
+  message: string;
+  status: number;
+  code: string;
+};
 
-  if (status === 429 || lowered.includes('rate limit') || lowered.includes('too many')) {
-    return 'rate-limit';
+function readAuthError(error: unknown): AuthErrorShape {
+  if (typeof error === 'object' && error) {
+    const record = error as { message?: unknown; status?: unknown; code?: unknown };
+    const message = typeof record.message === 'string' ? record.message : error instanceof Error ? error.message : '';
+    const status = typeof record.status === 'number' ? record.status : 0;
+    const code = typeof record.code === 'string' ? record.code : '';
+    return { message, status, code };
   }
-  if (lowered.includes('expired')) {
-    return 'expired-code';
-  }
-  if (lowered.includes('invalid') && (lowered.includes('otp') || lowered.includes('token') || lowered.includes('code'))) {
+  return { message: error instanceof Error ? error.message : String(error ?? ''), status: 0, code: '' };
+}
+
+function classifyOtpFailure(code: string, lowered: string): AuthErrorCode | null {
+  const mentionsInvalid = lowered.includes('invalid');
+  const mentionsExpired = lowered.includes('expired');
+  if (code === 'otp_expired') {
+    if (mentionsExpired && !mentionsInvalid) {
+      return 'expired-code';
+    }
     return 'invalid-code';
   }
+  if (code === 'flow_state_expired' && !mentionsInvalid) {
+    return 'expired-code';
+  }
+  if (mentionsInvalid && (lowered.includes('otp') || lowered.includes('token') || lowered.includes('code'))) {
+    return 'invalid-code';
+  }
+  if (mentionsExpired && !mentionsInvalid && (lowered.includes('otp') || lowered.includes('token') || lowered.includes('code'))) {
+    return 'expired-code';
+  }
+  return null;
+}
+
+export function classifyAuthError(error: unknown): AuthErrorCode {
+  const { message, status, code } = readAuthError(error);
+  const lowered = message.toLowerCase();
+
+  if (status === 429 || code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || lowered.includes('rate limit') || lowered.includes('too many')) {
+    return 'rate-limit';
+  }
+  const otpFailure = classifyOtpFailure(code, lowered);
+  if (otpFailure) {
+    return otpFailure;
+  }
   if (
-    lowered.includes('network') ||
-    lowered.includes('fetch') ||
-    lowered.includes('failed to') ||
+    lowered.includes('network request failed') ||
+    lowered.includes('network error') ||
+    lowered.includes('failed to fetch') ||
     lowered.includes('timeout') ||
-    status === 0
+    lowered.includes('network')
   ) {
     return 'network';
   }
@@ -37,6 +72,20 @@ export function classifyAuthError(error: unknown): AuthErrorCode {
     return 'schema';
   }
   return 'generic';
+}
+
+/** Development diagnostics. The message is omitted because it can echo a code or token. */
+export function authDiagnostic(error: unknown): { code: string; status: number } {
+  const { code, status } = readAuthError(error);
+  return { code, status };
+}
+
+export function reportAuthFailure(error: unknown): void {
+  if (typeof __DEV__ === 'undefined' || !__DEV__) {
+    return;
+  }
+  const diagnostic = authDiagnostic(error);
+  console.warn('[auth]', diagnostic.code, diagnostic.status);
 }
 
 export function safeErrorDetail(error: unknown): string | null {
